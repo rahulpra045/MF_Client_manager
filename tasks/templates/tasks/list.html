@@ -1,0 +1,13 @@
+{% extends "imports/base.html" %}{% block h %}Tasks and follow-ups{% endblock %}{% block body %}
+<div class="card"><h2>{{ total }} open task(s)</h2>
+<p><a href="?scope=mine">My tasks</a> &middot; <a href="?scope=all">All visible to me</a>
+{% if can %}<form method="post" style="display:inline;margin-left:16px">{% csrf_token %}<input type="hidden" name="action" value="refresh"><button>Refresh automatic tasks</button></form>{% endif %}</p></div>
+{% for label, items in groups.items %}{% if items %}<div class="card"><h2>{{ label }} ({{ items|length }})</h2><table><tr><th>Priority</th><th>Task</th><th>Client</th><th>Due</th><th>Owner</th><th></th></tr>
+{% for t in items %}<tr><td>{{ t.get_priority_display }}</td><td>{% if t.link %}<a href="{{ t.link }}">{{ t.title }}</a>{% else %}{{ t.title }}{% endif %}<br><small>{{ t.detail }}</small></td>
+<td>{{ t.client.name|default:"-" }}</td><td>{{ t.due_date|date:"d M"|default:"-" }}</td><td>{{ t.owner.username|default:"-" }}</td>
+<td>{% if can %}{% if not t.auto %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="done"><input type="hidden" name="task" value="{{ t.pk }}"><button>Done</button></form>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="snooze"><input type="hidden" name="task" value="{{ t.pk }}"><input name="note" placeholder="reason" size="12"><input name="days" value="7" size="2"><button>Snooze</button></form>{% endif %}</td></tr>{% endfor %}</table></div>{% endif %}{% endfor %}
+{% if can %}<form method="post" class="card">{% csrf_token %}<h2>New manual task</h2><input type="hidden" name="action" value="create">
+<p>Title: <input name="title" size="50"> Client: <select name="client"><option value="">-</option>{% for c in clients %}<option value="{{ c.pk }}">{{ c.client_code }} {{ c.name }}</option>{% endfor %}</select>
+Due: <input type="date" name="due"> Priority: <select name="priority"><option value="1">High</option><option value="2" selected>Medium</option><option value="3">Low</option></select> <button>Add</button></p></form>{% endif %}
+<p><small>Automatic tasks appear when something needs action and disappear on their own once it is done. Snoozing needs a reason and hides the task for the chosen days.</small></p>{% endblock %}

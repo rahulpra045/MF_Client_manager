@@ -1,0 +1,3 @@
+{% extends "imports/base.html" %}{% block h %}New proposal - {{ client.name }}{% endblock %}{% block body %}
+<form method="post" class="card">{% csrf_token %}<h2>New proposal</h2><p>Title: <input name="title" size="60" placeholder="e.g. Equity allocation for retirement goal"></p>
+<p>Linked goal (optional): <select name="goal"><option value="">-</option>{% for g in goals %}<option value="{{ g.pk }}">{{ g.name }}</option>{% endfor %}</select></p><p><button>Create draft</button></p></form>{% endblock %}

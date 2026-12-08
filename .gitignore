@@ -1,0 +1,27 @@
+# ---- NEVER upload data or secrets ----
+.env
+*.env
+db.sqlite3
+*.sqlite3
+*.sqlite
+private_media/
+backups/
+*.dump
+*.sql
+*.bak
+uploads/
+exports/
+# ---- generated / local ----
+venv/
+staticfiles/
+__pycache__/
+*.pyc
+dist/
+.DS_Store
+Thumbs.db
+
+# build output
+build-pyi/
+dist-pyi/
+installer/Output/
+app_config.json

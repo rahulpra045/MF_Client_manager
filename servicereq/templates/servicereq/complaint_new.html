@@ -1,0 +1,5 @@
+{% extends "imports/base.html" %}{% block h %}Register complaint - {{ client.name }}{% endblock %}{% block body %}
+<form method="post" class="card">{% csrf_token %}<h2>New complaint</h2><p>Category: <select name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
+Severity: <select name="severity"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+Received: <input type="date" name="received_on" value="{{ today }}"> via <input name="received_via" placeholder="email / phone / letter"></p>
+<p>What the client said:<br><textarea name="description" rows="4" style="width:100%">{{ p.description }}</textarea></p><p><button>Register</button></p></form>{% endblock %}

@@ -1,0 +1,5 @@
+AMC,Fund,Class,Category,Category (Full Name),Risk,Firm Risk Level,Horizon (Years),Age Suitability,AMC Weightage,Category Weightage,Fund Weightage,Elegibility
+Sample Mutual Fund,Sample Large Cap Fund - Regular Growth,Equity,Large Cap,Equity Scheme - Large Cap Fund,Very High,Aggressive,7,18-50,10,15,8,Yes
+Sample Mutual Fund,Sample Liquid Fund - Regular Growth,Debt,Liquid,Debt Scheme - Liquid Fund,Low to Moderate,Conservative,1,All,10,5,6,Yes
+Demo Asset Management,Sample Balanced Advantage - Regular Growth,Hybrid,Dynamic Asset Allocation,Hybrid Scheme - Dynamic Asset Allocation,Moderately High,Moderate,4,30-65,8,10,7,Yes
+Demo Asset Management,Sample Small Cap Fund - Regular Growth,Equity,Small Cap,Equity Scheme - Small Cap Fund,Very High,Very Aggressive,10,18-40,8,6,5,No

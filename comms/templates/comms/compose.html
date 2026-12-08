@@ -1,0 +1,8 @@
+{% extends "imports/base.html" %}{% block h %}Email {{ client.name }}{% endblock %}{% block body %}
+<p><a href="{% url 'client_timeline' client.pk %}">&larr; Client timeline</a> &middot; To: {{ client.email|default:"NO EMAIL ON FILE" }}</p>
+<form method="get" class="card"><input type="hidden" name="client" value="{{ client.pk }}"><input type="hidden" name="related" value="{{ related }}">Start from template: <select name="template"><option value="">-</option>{% for t in templates %}<option value="{{ t.key }}" {% if tmpl.key == t.key %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select> <button>Load</button></form>
+<form method="post" class="card">{% csrf_token %}<input type="hidden" name="client" value="{{ client.pk }}"><input type="hidden" name="related" value="{{ related }}"><input type="hidden" name="template_key" value="{{ tmpl.key }}">
+<p>Subject: <input name="subject" size="80" value="{{ subject }}"></p><p><textarea name="body" rows="12" style="width:100%">{{ body }}</textarea></p>
+{% if not tmpl %}<p>Type: <select name="category">{% for k,l in categories %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></p>{% endif %}
+<p><b>Attach:</b><br>{% for d,v in docs %}{% if v %}<label class="opt"><input type="checkbox" name="attach" value="{{ v.pk }}" {% if preselect == v.pk|stringformat:"s" %}checked{% endif %}> {{ d.title }} (v{{ v.version }}, {{ v.original_name }})</label>{% endif %}{% endfor %}</p>
+<p>Send: <label><input type="radio" name="when" value="now" checked> now</label> <label><input type="radio" name="when" value="later"> schedule for</label> <input type="datetime-local" name="send_at"></p><p><button>Send / schedule</button></p></form>{% endblock %}

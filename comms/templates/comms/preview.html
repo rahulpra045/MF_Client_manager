@@ -1,0 +1,2 @@
+{% extends "imports/base.html" %}{% block h %}Preview: {{ t.name }}{% endblock %}{% block body %}
+<div class="card"><p><small>Shown with {% if client %}{{ client.name }}'s{% else %}sample{% endif %} details. Only the person's own clients are used.</small></p><h2>{{ subject }}</h2><pre style="white-space:pre-wrap;font-family:inherit">{{ body }}</pre></div>{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "core/shell.html" %}{% block h %}Clients <small>{{ total }} found</small>{% endblock %}
+{% block sub %}<p class="sub">Search, filter and open any client. Everything about a client lives in one workspace.</p>{% endblock %}
+{% block actions %}{% if can_add %}<a class="btn" href="{% url 'client_new' %}">+ Add client</a>{% endif %}{% endblock %}
+{% block body %}
+<form method="get" class="toolbar"><input name="q" value="{{ q }}" placeholder="Search name, code, PAN, mobile, email" style="min-width:280px">
+<select name="type"><option value="">All types</option>{% for k,l in types %}<option value="{{ k }}" {% if G.type == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<select name="onboarding"><option value="">Any onboarding</option><option value="incomplete" {% if G.onboarding == 'incomplete' %}selected{% endif %}>Incomplete</option><option value="complete" {% if G.onboarding == 'complete' %}selected{% endif %}>Complete</option></select>
+{% if features.risk %}<select name="risk"><option value="">Any risk status</option><option value="pending" {% if G.risk == 'pending' %}selected{% endif %}>Risk profiling pending</option></select>{% endif %}
+{% if rms %}<select name="rm"><option value="">All managers</option>{% for u in rms %}<option value="{{ u.pk }}" {% if G.rm == u.pk|stringformat:"s" %}selected{% endif %}>{{ u.get_full_name|default:u.username }}</option>{% endfor %}</select>{% endif %}
+<button class="ghost">Apply</button>{% if q or G.type or G.onboarding or G.risk or G.rm %}<a class="btn ghost" href="{% url 'client_list' %}">Clear</a>{% endif %}</form>
+<div class="tablewrap"><table><thead><tr><th>Client</th><th>Type</th><th>Contact</th>{% if features.risk %}<th>Risk profile</th>{% endif %}<th>Onboarding</th>{% if features.portfolio %}<th class="right">Value (&#8377;)</th>{% endif %}{% if features.reviews %}<th>Last review</th>{% endif %}<th>Manager</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a href="{% url 'client_timeline' r.c.pk %}"><b>{{ r.c.name }}</b></a><br><small>{{ r.c.client_code }}{% if r.c.pan %} &middot; {{ r.c.masked_pan }}{% endif %}</small></td>
+<td>{{ r.c.get_client_type_display }}</td><td>{{ r.c.mobile|default:"-" }}<br><small>{{ r.c.email }}</small></td>{% if features.risk %}<td>{% if r.risk %}<span class="pill blue">{{ r.risk }}</span>{% else %}<span class="pill pending">Pending</span>{% endif %}</td>{% endif %}
+<td>{% if r.total %}<div class="track" title="{{ r.done }} of {{ r.total }} required items"><i style="width:{{ r.pct }}%"></i></div><small>{{ r.done }}/{{ r.total }}</small>{% else %}<small>-</small>{% endif %}</td>
+{% if features.portfolio %}<td class="right">{% if r.aum %}{{ r.aum|floatformat:"0g" }}{% else %}<small>-</small>{% endif %}</td>{% endif %}{% if features.reviews %}<td>{{ r.review|default:"-" }}</td>{% endif %}<td>{{ r.c.relationship_manager.username|default:"-" }}</td>
+<td class="right"><a href="{% url 'client_timeline' r.c.pk %}">Open &rarr;</a></td></tr>
+{% empty %}<tr><td colspan="9" class="empty">No clients match.{% if can_add %} <a href="{% url 'client_new' %}">Add the first one</a>.{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% if page.paginator.num_pages > 1 %}<p class="toolbar" style="margin-top:14px">Page {{ page.number }} of {{ page.paginator.num_pages }}
+{% if page.has_previous %}<a class="btn ghost small" href="?{% for k,v in G.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page.previous_page_number }}">&larr; Previous</a>{% endif %}
+{% if page.has_next %}<a class="btn ghost small" href="?{% for k,v in G.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page.next_page_number }}">Next &rarr;</a>{% endif %}</p>{% endif %}
+{% endblock %}

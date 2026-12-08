@@ -1,0 +1,10 @@
+{% extends "risk/base.html" %}{% load risk_extras %}{% block body %}{% include 'clients/_tabs.html' with tab='risk' %}
+<p><a href="{% url 'risk_home' client.pk %}">&larr; Back</a></p>
+<form method="post">{% csrf_token %}<input type="hidden" name="mode" value="full">
+{% for s in sections %}<div class="card"><h2>{{ s.title }}</h2>
+{% for q in s.questions %}<p><b>{{ q.text }}</b></p>
+{% for o in q.options %}<label class="opt"><input type="radio" name="{{ q.code }}" value="{{ o.label }}" {% if posted|default_if_none:"" and posted|get_item:q.code == o.label %}checked{% endif %}> {{ o.label }}</label>{% endfor %}{% endfor %}</div>{% endfor %}
+<div class="card"><h2>Notes</h2><textarea name="note" rows="2"></textarea><p><button>Save assessment</button></p></div></form>
+<form method="post" class="card">{% csrf_token %}<input type="hidden" name="mode" value="fallback">
+<h2>Cannot complete full profiling? Age-based fallback (documented exception)</h2>
+<p>Reason (required): <input type="text" name="reason"></p><p><button>Save fallback profile</button></p></form>{% endblock %}

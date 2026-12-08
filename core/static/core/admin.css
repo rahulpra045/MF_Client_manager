@@ -1,0 +1,109 @@
+/* Makes the Django administration area look like the rest of MFD Manager. Loaded after Django's own CSS. */
+/* Django's own dark theme redefines --primary etc. with higher specificity; restate OUR palette so the admin matches the app. */
+html:root[data-theme="dark"]{--bg:#0f1115;--panel:#14171e;--card:#171a21;--line:#262a34;--text:#e8eaf0;--muted:#9097a6;--primary:#6c8cff;--primary-soft:rgba(108,140,255,.16);--on-primary:#fff;--hover:#1d212b;--danger:#ff6b6b;--danger-soft:rgba(255,107,107,.15);--ok:#4cc38a;--ok-soft:rgba(76,195,138,.15);--warn:#f0b04a;--warn-soft:rgba(240,176,74,.16);--input:#10131a;--shadow:0 1px 2px rgba(0,0,0,.3)}
+html:root[data-theme="light"]{--bg:#f4f6fa;--panel:#ffffff;--card:#ffffff;--line:#e2e6ee;--text:#1c2230;--muted:#667085;--primary:#4a67f0;--primary-soft:rgba(74,103,240,.10);--on-primary:#fff;--hover:#eef1f8;--danger:#d93a3a;--danger-soft:rgba(217,58,58,.10);--ok:#1b9a62;--ok-soft:rgba(27,154,98,.12);--warn:#b87408;--warn-soft:rgba(184,116,8,.12);--input:#f7f8fc;--shadow:0 1px 2px rgba(16,24,40,.06)}
+@media (prefers-color-scheme: dark){html:root[data-theme="auto"]{--bg:#0f1115;--panel:#14171e;--card:#171a21;--line:#262a34;--text:#e8eaf0;--muted:#9097a6;--primary:#6c8cff;--primary-soft:rgba(108,140,255,.16);--on-primary:#fff;--hover:#1d212b;--danger:#ff6b6b;--danger-soft:rgba(255,107,107,.15);--ok:#4cc38a;--ok-soft:rgba(76,195,138,.15);--warn:#f0b04a;--warn-soft:rgba(240,176,74,.16);--input:#10131a;--shadow:0 1px 2px rgba(0,0,0,.3)}}
+@media (prefers-color-scheme: light){html:root[data-theme="auto"]{--bg:#f4f6fa;--panel:#ffffff;--card:#ffffff;--line:#e2e6ee;--text:#1c2230;--muted:#667085;--primary:#4a67f0;--primary-soft:rgba(74,103,240,.10);--on-primary:#fff;--hover:#eef1f8;--danger:#d93a3a;--danger-soft:rgba(217,58,58,.10);--ok:#1b9a62;--ok-soft:rgba(27,154,98,.12);--warn:#b87408;--warn-soft:rgba(184,116,8,.12);--input:#f7f8fc;--shadow:0 1px 2px rgba(16,24,40,.06)}}
+html:root[data-theme]{
+  --body-bg:var(--bg);--body-fg:var(--text);--body-quiet-color:var(--muted);--body-loud-color:var(--text);
+  --darkened-bg:var(--hover);--selected-bg:var(--primary-soft);--selected-row:var(--primary-soft);
+  --border-color:var(--line);--hairline-color:var(--line);--link-fg:var(--primary);--link-hover-color:var(--primary);--link-selected-fg:var(--primary);
+  --header-bg:var(--bg);--header-color:var(--text);--header-branding-color:var(--text);--header-link-color:var(--primary);
+  --breadcrumbs-bg:transparent;--breadcrumbs-fg:var(--muted);--breadcrumbs-link-fg:var(--primary);
+  --button-bg:var(--primary);--button-fg:var(--on-primary);--button-hover-bg:var(--primary);--default-button-bg:var(--primary);--default-button-hover-bg:var(--primary);
+  --object-tools-bg:var(--primary);--object-tools-hover-bg:var(--primary);--object-tools-fg:var(--on-primary);
+  --close-button-bg:var(--hover);--close-button-hover-bg:var(--line);--delete-button-bg:var(--danger);--delete-button-hover-bg:var(--danger);
+  --message-success-bg:var(--ok-soft);--message-warning-bg:var(--warn-soft);--message-error-bg:var(--danger-soft);--error-fg:var(--danger);
+  --font-family-primary:"Segoe UI",Inter,system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+body{background:var(--bg);color:var(--text);font:14px/1.5 var(--font-family-primary)}
+a:link,a:visited{text-decoration:none}a:hover{text-decoration:underline}
+#content a:link,#content a:visited,#content-related a:link{color:var(--primary)}
+.side a,.side a:link,.side a:visited,.side a:hover,.side summary{text-decoration:none!important}
+#content a:link,#content a:visited{text-decoration:none}#content a:hover{text-decoration:underline}
+#result_list tbody th{min-width:200px}
+#user-tools button{text-transform:none;border:0;box-shadow:none}
+.side a.top{color:var(--muted)}.side a.top.on{color:var(--on-primary)}.side .kids a{color:var(--muted)}.side .kids a.on{color:var(--primary)}.side summary.on{color:var(--on-primary)}
+.side a:hover{color:var(--text)}.side .kids a.on:hover{color:var(--primary)}
+/* layout: our sidebar is fixed, everything else sits to its right */
+#container{margin-left:264px;width:calc(100% - 264px);min-width:0;min-height:100vh;background:var(--bg)}
+html.nav-collapsed #container{margin-left:68px;width:calc(100% - 68px)}
+.popup #container{margin-left:0;width:100%}
+.main>.side{position:fixed;left:0;top:0;bottom:0;height:100vh;z-index:10}
+.main{display:block}
+#header{background:var(--bg);color:var(--text);border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:16px;min-height:58px}
+#header #branding h1,#header #site-name,#header #site-name a{color:var(--text);font-size:17px;font-weight:700;margin:0;text-transform:none}
+#header #site-name span a{font-weight:500;font-size:13px;color:var(--muted)}
+#user-tools{color:var(--muted);text-transform:none;font-size:13px;margin-left:auto;padding:0}
+#user-tools a{color:var(--primary);border-bottom:0;text-transform:none;text-decoration:none}
+#user-tools button{background:transparent;color:var(--primary);padding:0;font-weight:500}
+#user-tools strong{color:var(--text)}
+.theme-toggle{color:var(--muted)}
+div.breadcrumbs{background:transparent;color:var(--muted);padding:12px 28px 0;text-transform:none;font-size:13px;border:0}
+div.breadcrumbs a{color:var(--primary);text-decoration:none}
+#content{padding:16px 28px 60px;max-width:1500px}
+#content h1,.colMS h1{font-size:23px;color:var(--text);margin:0 0 16px}
+/* cards */
+.module,#changelist-filter,.inline-group,fieldset.module{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:16px}
+.module h2,.module caption,.inline-group h2,#changelist-filter h2,#changelist-filter .filter-title{background:transparent;color:var(--text);font-size:15px;font-weight:650;text-transform:none;letter-spacing:0;padding:14px 18px;border-bottom:1px solid var(--line)}
+.module h2 a,.module caption a{color:var(--text)}
+#changelist-filter{border-left:1px solid var(--line)}#changelist-filter h3{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px;margin:14px 18px 4px}
+#changelist-filter ul{padding:0 18px 8px}#changelist-filter li.selected a{color:var(--primary);font-weight:700;border-left:0}
+/* tables */
+table{background:transparent}thead th,.module thead th,table thead th{background:transparent;color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--line);padding:11px 12px}
+thead th a:link,thead th a:visited{color:var(--muted)}thead th.sorted{background:var(--hover)}
+td,th{border-bottom:1px solid var(--line);padding:10px 12px;vertical-align:middle}
+tbody th,.module tbody th,#result_list tbody th{text-transform:none;font-size:13.5px;font-weight:600;color:var(--text);letter-spacing:0;white-space:normal;text-align:left}
+#result_list tbody th a{font-weight:600}
+tr:hover td,tr:hover th{background:transparent}tbody tr:hover>*{background:var(--hover)}
+tr.selected td,tr.selected th{background:var(--primary-soft)}
+.module .row1,.row1,.row2{background:transparent}
+#changelist .results{overflow-x:auto}
+.paginator{background:transparent;border-top:1px solid var(--line);color:var(--muted);padding:12px 18px}.paginator a:link,.paginator a:visited{background:var(--hover);color:var(--text);border-radius:8px}
+.paginator .this-page{color:var(--text);font-weight:700}
+#toolbar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:14px}
+#toolbar form input[type=text]{width:300px}
+.actions{background:transparent;border-bottom:1px solid var(--line);color:var(--muted);padding:10px 14px}
+/* forms */
+input[type=text],input[type=password],input[type=email],input[type=url],input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=search],input[type=file],textarea,select,.vTextField,.vLargeTextField{background:var(--input);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:inherit}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--primary-soft);border-color:var(--primary)}
+select{padding-right:28px}option{background:var(--card);color:var(--text)}
+fieldset{border:0}.form-row{border-bottom:1px solid var(--line);padding:14px 18px;overflow:visible}.form-row:last-child{border-bottom:0}
+label{color:var(--muted);font-weight:600;font-size:12.5px}.checkbox-row label,.aligned label+p.help,.help,.form-row .help{color:var(--muted)}
+.errornote{background:var(--danger-soft);color:var(--danger);border:0;border-radius:10px}.errorlist li{background:var(--danger-soft);color:var(--danger);border-radius:8px}
+.aligned label{width:200px}
+/* buttons */
+.button,input[type=submit],input[type=button],.submit-row input,a.button,button{background:var(--primary);color:var(--on-primary);border:0;border-radius:9px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;text-transform:none}
+.button:hover,input[type=submit]:hover,input[type=button]:hover,.submit-row input:hover{background:var(--primary);filter:brightness(1.1)}
+.button.default,input[type=submit].default,.submit-row input.default{background:var(--primary)}
+.submit-row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:16px}
+.submit-row a.deletelink,.submit-row .deletelink{background:var(--danger-soft)!important;color:var(--danger)!important;border-radius:9px;padding:9px 16px}
+.object-tools{margin-top:0}.object-tools a:link,.object-tools a:visited{background:var(--primary);color:var(--on-primary);border-radius:9px;padding:8px 15px;font-weight:600;text-transform:none}
+/* messages */
+ul.messagelist li{border-radius:10px;margin-bottom:12px;padding:12px 16px;background:var(--primary-soft);color:var(--text);border:0}
+ul.messagelist li.success{background:var(--ok-soft);color:var(--ok)}ul.messagelist li.warning{background:var(--warn-soft);color:var(--warn)}ul.messagelist li.error{background:var(--danger-soft);color:var(--danger)}
+/* the app index (home) */
+.app-list .module,.dashboard .module{margin-bottom:16px}
+.dashboard #content{width:auto}#recent-actions-module{background:var(--card)}
+#recent-actions-module h3{color:var(--muted);text-transform:uppercase;font-size:12px}
+.addlink,.changelink,.viewlink{color:var(--primary)}
+.related-widget-wrapper-link{color:var(--primary)}
+.selector{width:auto}.selector-available h2,.selector-chosen h2{background:var(--hover);color:var(--text)}
+.calendarbox,.clockbox{background:var(--card);border:1px solid var(--line)}
+
+#content-main{min-width:0}.colMS{margin-right:0}#content-related{margin-left:20px}
+.dashboard #content-related{width:300px}
+.object-tools a:link,.object-tools a:visited{text-decoration:none}
+#changelist{min-width:0}#changelist-form{min-width:0}
+#changelist .changelist-form-container{min-width:0}
+.titles-and-tools{margin-bottom:6px}
+/* final specificity fixes */
+#content a:link,#content a:visited,#content-related a:link,#content-related a:visited,#changelist-filter a:link,#changelist-filter a:visited{text-decoration:none!important}
+#content a:hover,#changelist-filter a:hover{text-decoration:underline!important}
+#content .object-tools a:link,#content .object-tools a:visited,#content a.button:link,#content a.button:visited{color:var(--on-primary);text-decoration:none!important}
+#content thead th a:link,#content thead th a:visited{color:var(--muted)}
+#content .submit-row a.deletelink:link,#content .submit-row a.deletelink:visited{color:var(--danger)}
+#content a.related-widget-wrapper-link,#content .addlink,#content .changelink,#content .viewlink{text-decoration:none!important}
+/* labels beside inputs on wide screens, stacked on narrow ones */
+@media (min-width:1100px){.aligned .form-row .flex-container{display:flex;flex-wrap:nowrap;align-items:center;gap:14px}.aligned .form-row label{width:230px;flex:none;padding:0}.aligned .form-row .checkbox-row label{width:auto}}
+.aligned .form-row .readonly{margin-left:0}

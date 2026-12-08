@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Administration{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'core/ui.css' %}"><link rel="stylesheet" href="{% static 'core/admin.css' %}">
+<script>(function(){try{if(localStorage.getItem('nav')==='collapsed')document.documentElement.classList.add('nav-collapsed')}catch(e){}})()</script>{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">Administration</a> <span style="margin-left:16px"><a href="/">&larr; Back to MFD Manager</a></span></div>{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% include 'core/_sidebar.html' %}{% endblock %}
+{% block footer %}<div id="footer"></div>
+<script>
+(function(){var t=document.getElementById('navtoggle');if(t)t.onclick=function(){var c=document.documentElement.classList.toggle('nav-collapsed');try{localStorage.setItem('nav',c?'collapsed':'')}catch(e){}};
+document.querySelectorAll('.side summary').forEach(function(s){s.addEventListener('click',function(e){if(document.documentElement.classList.contains('nav-collapsed')){e.preventDefault();location.href=s.dataset.href}})});})();
+</script>{% endblock %}

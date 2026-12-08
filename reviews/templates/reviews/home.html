@@ -1,0 +1,14 @@
+{% extends "imports/base.html" %}{% block h %}{{ client.name }} <small>{{ client.client_code }}</small>{% endblock %}{% block body %}{% include 'clients/_tabs.html' with tab='reviews' %}
+<div class="card"><h2>Year-on-year</h2><table><tr><th>Financial year</th><th>Review date</th><th>Ver</th><th class="right">Portfolio value</th><th class="right">Change</th><th>Risk category</th><th>File</th></tr>
+{% for d in yoy %}<tr><td><b>{{ d.review.financial_year }}</b></td><td>{{ d.review.review_date|date:"d M Y" }}</td><td>v{{ d.review.version }}</td>
+<td class="right">{{ d.review.portfolio_value|default_if_none:"-" }}</td>
+<td class="right">{% if d.value_change_pct is not None %}<span class="{% if d.value_change_pct >= 0 %}pos{% else %}neg{% endif %}">{{ d.value_change_pct }}%</span>{% else %}-{% endif %}</td>
+<td>{{ d.review.risk_category|default:"-" }}{% if d.risk_changed %} <b>(changed)</b>{% endif %}</td>
+<td>{% with v=d.review.document_version_obj %}{% if v %}<a href="{% url 'doc_download' v.pk %}">download</a>{% else %}-{% endif %}{% endwith %}</td></tr>
+{% empty %}<tr><td colspan="7">No reviews recorded yet.</td></tr>{% endfor %}</table>
+{% if can_add %}<p><a class="btn" href="{% url 'review_add' client.pk %}">Add review</a></p>{% endif %}</div>
+<div class="card"><h2>Recommendations and action points (latest per year)</h2>
+{% for d in yoy %}<p><b>{{ d.review.financial_year }}</b>: {{ d.review.recommendations|default:"-"|linebreaksbr }}</p>
+{% for a in d.review.action_points.all %}<p>&bull; {{ a.text }} <small>({{ a.status }})</small></p>{% endfor %}{% endfor %}</div>
+<div class="card"><h2>All saved versions (nothing is ever overwritten)</h2><table><tr><th>FY</th><th>Ver</th><th>Saved</th><th>By</th><th>Source</th></tr>
+{% for r in all_versions %}<tr><td>{{ r.financial_year }}</td><td>v{{ r.version }}</td><td>{{ r.created_at|date:"d M Y H:i" }}</td><td>{{ r.created_by.username }}</td><td>{{ r.source }}</td></tr>{% endfor %}</table></div>{% endblock %}

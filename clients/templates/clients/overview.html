@@ -1,0 +1,19 @@
+{% extends "core/shell.html" %}{% block h %}{{ client.name }} <small>{{ client.client_code }} &middot; {{ client.get_client_type_display }}{% if client.pan %} &middot; PAN {{ client.masked_pan }}{% endif %}</small>{% endblock %}
+{% block sub %}<p class="sub">{{ client.email|default:"no email" }} &middot; {{ client.mobile|default:"no mobile" }} &middot; Manager: {{ client.relationship_manager.username|default:"unassigned" }}</p>{% endblock %}
+{% block actions %}{% if can_edit %}<a class="btn ghost" href="{% url 'client_edit' client.pk %}">Edit details</a>{% endif %}{% endblock %}
+{% block body %}{% include 'clients/_tabs.html' %}
+<div class="grid kpis">
+ <a class="kpi {% if not client.onboarding_complete %}attn{% endif %}" href="{% url 'client_onboarding' client.pk %}"><b>{{ progress }}</b><span>Onboarding items done{% if client.onboarding_complete %} &middot; complete{% endif %}</span></a>
+ <a class="kpi" href="{% url 'client_onboarding' client.pk %}"><b>{{ doc_count }}</b><span>Documents on file</span></a>
+ {% if features.risk %}<a class="kpi" href="{% url 'risk_home' client.pk %}"><b>{% if risk %}{{ risk.category }}{% else %}-{% endif %}</b><span>Risk profile{% if risk %} &middot; reassess by {{ risk.reassess_due|date:"d M Y" }}{% else %} &middot; not assessed{% endif %}</span></a>{% endif %}
+ {% if features.portfolio %}<a class="kpi" href="{% url 'client_portfolio' client.pk %}"><b>&#8377;{{ pf.total_value|floatformat:"0g" }}</b><span>Portfolio value{% if pf.total_gain is not None %} &middot; <i class="{% if pf.total_gain >= 0 %}pos{% else %}neg{% endif %}" style="font-style:normal">{{ pf.total_gain|floatformat:"0g" }}</i>{% endif %}</span></a>{% endif %}
+ {% if features.goals %}<a class="kpi" href="{% url 'client_goals' client.pk %}"><b>{% if strength %}{{ strength.bucket }}{% else %}-{% endif %}</b><span>Financial strength</span></a>{% endif %}
+ {% if features.reviews %}<a class="kpi" href="{% url 'reviews_home' client.pk %}"><b>{% if last_review %}{{ last_review.financial_year }}{% else %}-{% endif %}</b><span>Last annual review</span></a>{% endif %}
+</div>
+<div class="grid {% if open_counts %}two{% endif %}">
+ <div class="card"><h2>Recent activity</h2>{% for e in events %}<div class="ev"><b>{{ e.summary }}</b><small>{{ e.at|date:"d M Y, H:i" }} &middot; {{ e.kind }}{% if e.user %} &middot; {{ e.user.username }}{% endif %}</small></div>{% empty %}<div class="empty">Nothing yet.</div>{% endfor %}</div>
+ {% if open_counts %}<div>
+  <div class="card"><h2>Open items</h2><table>{% for label,n,url in open_counts %}<tr><td>{{ label }}</td><td class="right">{% if n %}<span class="pill pending">{{ n }}</span>{% else %}<small>0</small>{% endif %}</td></tr>{% endfor %}</table></div>
+  <div class="card"><h2>Recent documents</h2>{% for d in docs %}<p style="margin:6px 0">{{ d.title }} <small>({{ d.versions.count }} version{{ d.versions.count|pluralize }})</small></p>{% empty %}<div class="empty">No documents yet.</div>{% endfor %}<a href="{% url 'client_onboarding' client.pk %}">Manage documents &rarr;</a></div>
+ </div>{% endif %}
+</div>{% endblock %}

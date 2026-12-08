@@ -1,0 +1,11 @@
+{% extends "core/shell.html" %}{% block h %}Risk questionnaire and score remap{% endblock %}{% block body %}
+<div class="card"><p class="muted">Paste a modified questionnaire (add or remove questions, change scores or weights). The tool suggests scaled score bands and shows what would happen to existing clients. <b>Nothing is changed here</b>; to apply, propose the new versions under Administration &gt; Settings and rules and get them approved.</p>
+{% if error %}<div class="msg error">{{ error }}</div>{% endif %}
+<form method="post">{% csrf_token %}<h3>New questionnaire (JSON)</h3><textarea name="q" rows="16" style="font-family:Consolas,monospace;font-size:12px">{{ q_text }}</textarea>
+<h3>Bands (JSON, optional - leave empty to use the suggested scaled bands)</h3><textarea name="b" rows="5" style="font-family:Consolas,monospace;font-size:12px">{{ b_text }}</textarea>
+<p><button>Preview impact</button></p></form></div>
+{% if rows is not None and suggested %}<div class="card"><h2>Result</h2>
+<p>Maximum possible score: {{ old_max }} &rarr; {{ new_max }} (scale factor {{ factor }}).</p><p>Suggested bands:</p><pre>{{ suggested }}</pre>
+<p><b>{{ n_change }}</b> client(s) would change category; <b>{{ n_reassess }}</b> need reassessment (new questions unanswered).</p>
+<div class="tablewrap"><table><tr><th>Client</th><th>Current</th><th>Would become</th><th>Status</th></tr>
+{% for r in rows %}<tr><td>{{ r.client }}</td><td>{{ r.old }}</td><td>{{ r.new|default:"-" }}</td><td>{{ r.status }}{% if r.changes %} <span class="pill bad">changes</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="4" class="empty">No existing full assessments.</td></tr>{% endfor %}</table></div></div>{% endif %}{% endblock %}

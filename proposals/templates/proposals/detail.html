@@ -1,0 +1,41 @@
+{% extends "imports/base.html" %}{% block h %}{{ p.number }} <small>{{ p.title }} - {{ p.client.name }}</small>{% endblock %}{% block body %}
+<p><a href="{% url 'proposal_list' %}">&larr; Proposals</a> &middot; <a href="{% url 'client_timeline' p.client.pk %}">Client timeline</a></p>
+<div class="card"><h2>Status: {{ p.get_status_display }} &middot; current version v{{ v.version }} ({{ v.status }})</h2>
+<p>Acceptance by the client is <b>not</b> a transaction instruction, and nothing here executes a transaction or changes the client's risk profile.</p>
+{% if p.closure_note %}<p>Note: {{ p.closure_note }}</p>{% endif %}
+{% if v.valid_until %}<p>Valid until {{ v.valid_until|date:"d M Y" }}. {% if v.document %}<a href="{% url 'doc_download' v.pdf_version.pk %}">Download PDF of this version</a>{% if can and v.status == 'issued' and not v.sent_at %} &middot; <a href="{% url 'compose' %}?client={{ p.client.pk }}&template=proposal_share&related=proposal_version:{{ v.pk }}&attach={{ v.pdf_version.pk }}&proposal_number={{ p.number }}&valid_until={{ v.valid_until|date:'d M Y' }}&title={{ p.title|urlencode }}">Email to client</a>{% endif %}{% endif %}</p>{% endif %}</div>
+
+{% if v.is_draft %}
+<div class="card"><h2>Draft v{{ v.version }}</h2>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="content">
+<p>Rationale (why these schemes for this client):<br><textarea name="rationale" rows="4" style="width:100%">{{ v.rationale }}</textarea></p>
+<p>Attach a saved scheme comparison: <select name="comparison"><option value="">-</option>{% for c in comparisons %}<option value="{{ c.pk }}" {% if v.comparison_id == c.pk %}selected{% endif %}>{{ c.title }}</option>{% endfor %}</select></p>
+<p>Reason for any scheme above the client's risk limit (only if needed):<br><input name="exception_reason" size="90" value="{{ v.exception_reason }}"></p><p><button>Save content</button></p></form></div>
+<div class="card"><h2>Proposed schemes</h2><table><tr><th>Scheme</th><th>Risk level</th><th>Type</th><th class="right">Amount</th><th>Fit now</th><th></th></tr>
+{% for l in lines %}<tr><td>{{ l.scheme.name }}</td><td>{{ l.scheme.risk_level|default:"not classified" }}</td><td>{{ l.get_mode_display }} {{ l.sip_frequency }}</td><td class="right">{{ l.amount }}</td>
+<td>{% for k,x in fit.items %}{% if k == l.pk %}{{ x.0 }}{% if x.1 %} ({{ x.1 }}){% endif %}{% endif %}{% endfor %}</td>
+<td><form method="post">{% csrf_token %}<input type="hidden" name="action" value="remove_line"><input type="hidden" name="line" value="{{ l.pk }}"><button>Remove</button></form></td></tr>{% empty %}<tr><td colspan="6">No schemes yet.</td></tr>{% endfor %}</table>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="add_line"><p>Add: <select name="scheme">{% for s in schemes %}<option value="{{ s.pk }}">{{ s.name }} ({{ s.risk_level|default:"?" }})</option>{% endfor %}</select>
+Amount: <input name="amount" size="10"> <select name="mode"><option value="lump_sum">Lump sum</option><option value="sip">SIP</option></select> SIP frequency: <input name="sip_frequency" size="8" placeholder="monthly"> months: <input name="sip_tenure_months" size="4"></p>
+<p>Why this scheme: <input name="line_rationale" size="70"> <button>Add scheme</button></p></form></div>
+{% if needs_exc %}<div class="card"><h2>Risk-limit exception</h2><p>One or more schemes are above the client's limit (or not classified). It cannot be issued without a documented reason and Compliance approval.
+{% if v.exception_approved_by %}<b>Approved by {{ v.exception_approved_by.username }}.</b>{% elif can_approve %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="approve_exception"><button>Approve exception</button></form>{% else %}Awaiting approval.{% endif %}</p></div>{% endif %}
+<div class="card"><h2>Supporting documents</h2>{% for a in v.attachments.all %}<p>{{ a.label }}</p>{% endfor %}<form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="action" value="attach"><input type="file" name="file"> Label: <input name="label"> <button>Attach</button></form></div>
+<div class="card"><form method="post">{% csrf_token %}<input type="hidden" name="action" value="issue"><button>Issue this version (freezes it and creates the PDF)</button></form></div>
+{% else %}
+<div class="card"><h2>Version v{{ v.version }} contents (frozen)</h2><p><b>Risk profile at issue:</b> {{ v.risk_category }}</p><table><tr><th>Scheme</th><th>Type</th><th class="right">Amount</th><th>Fit at issue</th></tr>
+{% for l in lines %}<tr><td>{{ l.scheme.name }}</td><td>{{ l.get_mode_display }} {{ l.sip_frequency }}</td><td class="right">{{ l.amount }}</td><td>{{ l.fit_result }} {{ l.fit_severity }}</td></tr>{% endfor %}</table><p>{{ v.rationale|linebreaksbr }}</p>
+{% if can %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="new_version"><button>Create new version to change it</button></form>{% endif %}</div>
+{% endif %}
+
+<div class="card"><h2>Versions</h2><table><tr><th>Ver</th><th>Status</th><th>Issued</th><th>Sent</th><th></th></tr>
+{% for x in versions %}<tr><td>v{{ x.version }}</td><td>{{ x.status }}</td><td>{{ x.issued_at|date:"d M Y"|default:"-" }}</td><td>{% if x.sent_at %}{{ x.sent_at|date:"d M Y" }} by {{ x.sent_via }}{% else %}-{% endif %}</td>
+<td>{% if x.document %}<a href="{% url 'doc_download' x.pdf_version.pk %}">PDF</a> {% endif %}{% if can and x.status == "issued" and not x.sent_at %}<form method="post" style="display:inline">{% csrf_token %}<input type="hidden" name="action" value="mark_sent"><input type="hidden" name="version" value="{{ x.pk }}"><input name="via" placeholder="email / post / hand" size="14"><button>Mark sent</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
+
+<div class="card"><h2>Client responses</h2><table><tr><th>Received</th><th>Version</th><th>Response</th><th>Method</th><th>Comment</th></tr>
+{% for r in responses %}<tr><td>{{ r.received_on|date:"d M Y" }}</td><td>v{{ r.version.version }}</td><td>{{ r.get_response_display }}</td><td>{{ r.get_method_display }}</td><td>{{ r.client_comment|truncatechars:80 }}</td></tr>{% empty %}<tr><td colspan="5">No response yet. Silence is not acceptance; the proposal lapses on its validity date.</td></tr>{% endfor %}</table>
+{% if can and not v.is_draft %}<h3>Record the client's decision</h3><form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="action" value="record_response">
+<p>Version: <select name="version">{% for x in versions %}{% if x.sent_at %}<option value="{{ x.pk }}">v{{ x.version }}</option>{% endif %}{% endfor %}</select>
+Decision: <select name="response">{% for k,l in resp_choices %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select> Method: <select name="method">{% for k,l in methods %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select> Received: <input type="date" name="received_on" value="{{ today }}"></p>
+<p>Evidence: <input type="file" name="evidence"></p><p>Client's wording (if no file):<br><textarea name="comment" rows="2" style="width:100%"></textarea></p><p><button>Record decision</button></p></form>{% endif %}</div>
+{% if can %}<div class="card"><h2>Wind up</h2><form method="post">{% csrf_token %}<p>Note: <input name="note" size="60"> <button name="action" value="close">Close (e.g. handled by separate instruction)</button> <button name="action" value="withdraw">Withdraw</button></p></form></div>{% endif %}{% endblock %}

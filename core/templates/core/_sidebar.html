@@ -1,0 +1,8 @@
+<aside class="side">
+ <div class="brand"><div><b>MFD Manager</b><small>Client lifecycle{% if app_version %} &middot; {% if can_update %}<a href="{% url 'updates_page' %}" title="Check for updates" style="color:inherit">v{{ app_version }}</a>{% else %}v{{ app_version }}{% endif %}{% endif %}</small></div><button class="iconbtn" id="navtoggle" type="button" title="Collapse menu"><svg class="i" viewBox="0 0 24 24">{{ nav_icons.menu|safe }}</svg></button></div>
+ {% for g in nav_groups %}
+  {% if g.single %}<a class="top {% if g.active %}on{% endif %}" href="{{ g.kids.0.url }}" title="{{ g.label }}"><svg class="i" viewBox="0 0 24 24">{{ g.icon|safe }}</svg><span class="lbl">{{ g.label }}</span></a>
+  {% else %}<details {% if g.open %}open{% endif %}><summary class="{% if g.active %}on{% endif %}" data-href="{{ g.kids.0.url }}" title="{{ g.label }}"><svg class="i" viewBox="0 0 24 24">{{ g.icon|safe }}</svg><span class="lbl">{{ g.label }}</span><svg class="i chev" viewBox="0 0 24 24">{{ nav_icons.chev|safe }}</svg></summary>
+   <div class="kids">{% for k in g.kids %}<a href="{{ k.url }}" class="{% if k.active %}on{% endif %}">{{ k.label }}</a>{% endfor %}</div></details>{% endif %}
+ {% endfor %}
+</aside>

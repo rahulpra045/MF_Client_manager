@@ -1,0 +1,19 @@
+{% extends "core/shell.html" %}{% block h %}{% if c %}{{ c.name }} <small>{{ c.client_code }}</small>{% else %}Add client{% endif %}{% endblock %}
+{% block sub %}{% if not c %}<p class="sub">Create the client profile first; the onboarding checklist is generated automatically.</p>{% endif %}{% endblock %}
+{% block body %}{% if c %}{% include 'clients/_tabs.html' %}{% endif %}
+{% if errors %}<div class="msg error">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+<form method="post" class="card">{% csrf_token %}<h2>Personal and contact details</h2>
+<div class="formgrid">
+<div><label>Full name *</label><input name="name" value="{{ v.name }}"></div>
+<div><label>Client type</label><select name="client_type">{% for k,l in types %}<option value="{{ k }}" {% if v.client_type == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div><label>PAN</label><input name="pan" value="{{ v.pan }}" maxlength="10" placeholder="ABCDE1234F"></div>
+<div><label>Date of birth</label><input type="date" name="date_of_birth" value="{{ v.date_of_birth }}"></div>
+<div><label>Email</label><input name="email" value="{{ v.email }}"></div>
+<div><label>Mobile</label><input name="mobile" value="{{ v.mobile }}"></div>
+<div><label>Occupation</label><input name="occupation" value="{{ v.occupation }}"></div>
+<div><label>Preferred communication</label><input name="communication_preference" value="{{ v.communication_preference }}" placeholder="email / phone / WhatsApp"></div>
+{% if rms %}<div><label>Relationship manager</label><select name="rm"><option value="">-</option>{% for u in rms %}<option value="{{ u.pk }}" {% if v.rm == u.pk|stringformat:'s' %}selected{% endif %}>{{ u.get_full_name|default:u.username }}</option>{% endfor %}</select></div>{% endif %}
+</div>
+<div style="margin-top:14px"><label style="font-weight:600;font-size:12.5px;color:var(--muted)">Address</label><textarea name="address" rows="2">{{ v.address }}</textarea></div>
+<div style="margin-top:14px"><label class="opt"><input type="checkbox" name="marketing_consent" {% if v.marketing_consent %}checked{% endif %}> Client agrees to receive newsletters and greetings</label><div class="help">Only tick this if the client has said so. Business messages (proposals, letters, service updates) do not depend on this.</div></div>
+<p style="margin-top:18px"><button>{% if c %}Save changes{% else %}Create client{% endif %}</button> <a class="btn ghost" href="{% if c %}{% url 'client_timeline' c.pk %}{% else %}{% url 'client_list' %}{% endif %}">Cancel</a></p></form>{% endblock %}

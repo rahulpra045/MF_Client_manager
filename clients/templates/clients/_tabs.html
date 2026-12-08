@@ -1,0 +1,14 @@
+<div class="tabs">
+ <a href="{% url 'client_timeline' client.pk %}" class="{% if tab == 'overview' %}on{% endif %}">Overview</a>
+ <a href="{% url 'client_onboarding' client.pk %}" class="{% if tab == 'onboarding' %}on{% endif %}">Onboarding</a>
+ {% if features.risk %}<a href="{% url 'risk_home' client.pk %}" class="{% if tab == 'risk' %}on{% endif %}">Risk profile</a>{% endif %}
+ {% if features.goals %}<a href="{% url 'client_goals' client.pk %}" class="{% if tab == 'goals' %}on{% endif %}">Goals</a>{% endif %}
+ {% if features.portfolio %}<a href="{% url 'client_portfolio' client.pk %}" class="{% if tab == 'portfolio' %}on{% endif %}">Portfolio</a>{% endif %}
+ {% if features.reviews %}<a href="{% url 'reviews_home' client.pk %}" class="{% if tab == 'reviews' %}on{% endif %}">Reviews</a>{% endif %}
+ {% if features.agreements %}<a href="{% url 'agreements_home' client.pk %}" class="{% if tab == 'agreements' %}on{% endif %}">Agreements</a>{% endif %}
+ {% if features.proposals or features.servicereq or features.comms %}<div class="tabactions">
+  {% if features.proposals %}<a class="btn ghost small" href="{% url 'proposal_new' client.pk %}">New proposal</a>{% endif %}
+  {% if features.servicereq %}<a class="btn ghost small" href="{% url 'request_new' client.pk %}">New request</a>{% endif %}
+  {% if features.comms %}<a class="btn ghost small" href="{% url 'compose' %}?client={{ client.pk }}">Email</a>{% endif %}
+ </div>{% endif %}
+</div>

@@ -1,0 +1,8 @@
+{% extends "risk/base.html" %}{% block body %}{% include 'clients/_tabs.html' with tab='risk' %}
+<div class="card"><h2>Risk profile history</h2>
+<table><tr><th>Ver</th><th>Date</th><th>Category</th><th>Score</th><th>Method</th><th>Reassess due</th><th></th></tr>
+{% for a in history %}<tr><td>v{{ a.version }}{% if forloop.first %} <b>(current)</b>{% endif %}</td><td>{{ a.assessed_at|date:"d M Y" }}</td>
+<td><b>{{ a.category }}</b></td><td>{{ a.total_score|default_if_none:"-" }}</td><td>{% if a.mode == 'full' %}Full questionnaire{% else %}Age-based fallback{% endif %}</td><td>{{ a.reassess_due|date:"d M Y" }}</td>
+<td><form method="post" action="{% url 'risk_report' client.pk a.version %}">{% csrf_token %}<button class="small ghost">PDF report</button></form></td></tr>
+{% empty %}<tr><td colspan="7">No assessment yet.</td></tr>{% endfor %}</table>
+{% if can_run %}<p><a class="btn" href="{% url 'risk_new' client.pk %}">Run new assessment</a></p>{% endif %}</div>{% endblock %}

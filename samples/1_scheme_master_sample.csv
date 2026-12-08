@@ -1,0 +1,4 @@
+AMFI Code,ISIN,Scheme Name,AMC,Category,Plan,Option,Risk Level,Benchmark
+900001,INF000A00001,Sample Large Cap Fund - Regular Growth,Sample Mutual Fund,Equity Scheme - Large Cap Fund,Regular,Growth,Very High,Sample Nifty 100 TRI
+900002,INF000A00002,Sample Liquid Fund - Regular Growth,Sample Mutual Fund,Debt Scheme - Liquid Fund,Regular,Growth,Low to Moderate,Sample Liquid Index
+900003,INF000B00003,Sample Balanced Advantage - Regular Growth,Demo Asset Management,Hybrid Scheme - Dynamic Asset Allocation,Regular,Growth,Moderately High,Sample Hybrid Index
