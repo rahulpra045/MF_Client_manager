@@ -1,0 +1,11 @@
+{% extends "imports/base.html" %}{% block h %}New service request - {{ client.name }}{% endblock %}{% block body %}
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}<h2>Capture a client instruction</h2>
+<p>Type: <select name="request_type">{% for t in types %}<option {% if p.request_type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+Folio: <select name="folio"><option value="">-</option>{% for f in folios %}<option value="{{ f.pk }}">{{ f.amc }} / {{ f.folio_number }}</option>{% endfor %}</select></p>
+<p>Scheme: <select name="scheme"><option value="">-</option>{% for s in schemes %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endfor %}</select>
+Switch into: <select name="to_scheme"><option value="">-</option>{% for s in schemes %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endfor %}</select></p>
+<p>Amount: <input name="amount" size="10"> or units: <input name="units" size="10"> or <label><input type="checkbox" name="all_units"> all units</label></p>
+<p>Details (SIP change, other): <input name="details" size="70"></p><p>Reason given by the client: <input name="reason" size="70" value="{{ p.reason }}"></p>
+<p>Received via: <select name="received_via">{% for k,l in vias %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select> on <input type="date" name="received_on" value="{{ today }}"></p>
+<p>Client's instruction (email / signed form): <input type="file" name="evidence"><br>or their wording:<br><textarea name="client_wording" rows="2" style="width:100%">{{ p.client_wording }}</textarea></p>
+<p><label><input type="checkbox" name="declaration"> <b>Declaration confirmed with the client:</b> {{ declaration }}</label></p><p><button>Capture request</button></p></form>{% endblock %}

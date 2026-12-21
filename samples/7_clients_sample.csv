@@ -1,0 +1,4 @@
+Client Code,Name,Type,PAN,Date of Birth,Email,Mobile,Occupation,Address,Relationship Manager,Communication Preference,Marketing Consent
+OLD-001,Asha Rao,individual,ABCDE1234F,1985-03-10,asha@example.com,9810000001,Engineer,Delhi,,email,Yes
+OLD-002,Ravi Kumar,individual,PQRSX5678L,12/07/1979,ravi@example.com,9810000002,Doctor,Noida,,phone,No
+OLD-003,Mehta Family HUF,huf,,,mehta@example.com,9810000003,,Gurugram,,email,

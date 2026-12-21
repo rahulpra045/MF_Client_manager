@@ -1,0 +1,12 @@
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>First-time setup</title>
+<script>try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark')}catch(e){}</script>
+<style>:root{--bg:#0f1115;--card:#171a21;--line:#262a34;--text:#e8eaf0;--muted:#9097a6;--primary:#6c8cff;--input:#10131a}[data-theme=light]{--bg:#f4f6fa;--card:#fff;--line:#e2e6ee;--text:#1c2230;--muted:#667085;--primary:#4a67f0;--input:#f7f8fc}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--text);font:14px "Segoe UI",Inter,system-ui,Arial,sans-serif}
+.box{width:440px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:30px}h1{font-size:22px;margin:0 0 4px}p{color:var(--muted);margin:0 0 18px}
+label{display:block;font-weight:600;font-size:12.5px;color:var(--muted);margin:14px 0 5px}input{width:100%;background:var(--input);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit}
+button{width:100%;margin-top:22px;background:var(--primary);color:#fff;border:0;border-radius:9px;padding:11px;font:inherit;font-weight:700;cursor:pointer}.err{background:rgba(255,107,107,.15);color:#ff6b6b;border-radius:9px;padding:9px 12px;margin-bottom:6px}</style></head>
+<body><form class="box" method="post">{% csrf_token %}<h1>Welcome to MFD Manager</h1><p>Create the first administrator login. You can add the rest of the team afterwards under Administration &gt; Users and roles.</p>
+{% for e in errors %}<div class="err">{{ e }}</div>{% endfor %}
+<label>Your name</label><input name="full_name" value="{{ p.full_name }}" autofocus><label>Username</label><input name="username" value="{{ p.username }}" autocomplete="username">
+<label>Password</label><input type="password" name="password" autocomplete="new-password"><label>Repeat password</label><input type="password" name="password2" autocomplete="new-password">
+<button>Create administrator and start</button></form></body></html>

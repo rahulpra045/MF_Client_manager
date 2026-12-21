@@ -1,0 +1,6 @@
+{% extends "imports/base.html" %}{% block h %}Reviews due - FY {{ fy }}{% endblock %}{% block body %}
+<div class="card"><h2>Clients with no review recorded for {{ fy }} ({{ clients|length }})</h2>
+<form method="get"><p>Financial year: <input name="fy" value="{{ fy }}" size="8"> <button>Show</button></p></form>
+<table><tr><th>Client</th><th>RM</th><th>Onboarding</th><th></th></tr>
+{% for c in clients %}<tr><td>{{ c.client_code }} {{ c.name }}</td><td>{{ c.relationship_manager|default:"-" }}</td><td>{% if c.onboarding_complete %}complete{% else %}incomplete{% endif %}</td>
+<td><a href="{% url 'reviews_home' c.pk %}">open</a></td></tr>{% empty %}<tr><td colspan="4">All clients have a review for this year.</td></tr>{% endfor %}</table></div>{% endblock %}

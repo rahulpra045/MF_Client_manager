@@ -1,0 +1,9 @@
+Scheme Code;ISIN Div Payout/ISIN Growth;ISIN Div Reinvestment;Scheme Name;Net Asset Value;Date
+
+Open Ended Schemes(Equity Scheme - Large Cap Fund)
+
+Sample Mutual Fund
+900001;INF000A00001;-;Sample Large Cap Fund - Regular Growth;152.3456;13-Nov-2026
+900002;INF000A00002;-;Sample Liquid Fund - Regular Growth;2845.1200;13-Nov-2026
+Demo Asset Management
+900003;INF000B00003;-;Sample Balanced Advantage - Regular Growth;48.7710;13-Nov-2026

@@ -1,0 +1,22 @@
+{% extends "core/shell.html" %}{% block h %}{{ client.name }} <small>{{ client.client_code }}</small>{% endblock %}
+{% block body %}{% include 'clients/_tabs.html' %}
+<div class="card"><h2>Financial goals</h2><div class="tablewrap" style="box-shadow:none;border:0"><table><tr><th>Goal</th><th>Type</th><th class="right">Target (&#8377;)</th><th>Target date</th><th>Progress</th><th>Priority</th><th>Status</th><th></th></tr>
+{% for g in goals %}<tr><td><b>{{ g.name }}</b></td><td>{{ g.goal_type }}</td><td class="right">{{ g.target_amount|floatformat:"0g" }}</td><td>{{ g.target_date|date:"M Y" }}<br><small>{{ g.horizon_years }} yrs</small></td>
+<td><div class="track"><i style="width:{{ g.progress_pct }}%"></i></div><small>{{ g.progress_pct }}%</small></td><td>{{ g.get_priority_display }}</td><td>{{ g.get_status_display }}</td>
+<td>{% if can_goal %}<form method="post" style="display:flex;gap:6px">{% csrf_token %}<input type="hidden" name="action" value="goal_update"><input type="hidden" name="goal" value="{{ g.pk }}"><input name="accumulated_value" value="{{ g.accumulated_value|floatformat:0 }}" size="9" title="Accumulated value">
+<select name="status">{% for k,l in statuses %}<option value="{{ k }}" {% if g.status == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><button class="small ghost">Update</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8" class="empty">No goals yet.</td></tr>{% endfor %}</table></div></div>
+{% if can_goal %}<form method="post" class="card">{% csrf_token %}<h2>Add a goal</h2><input type="hidden" name="action" value="goal"><div class="formgrid">
+<div><label>Type</label><select name="goal_type">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select></div><div><label>Name</label><input name="name" placeholder="e.g. Daughter's education"></div>
+<div><label>Target amount (&#8377;)</label><input name="target_amount"></div><div><label>Target date</label><input type="date" name="target_date"></div>
+<div><label>Priority</label><select name="priority"><option value="1">High</option><option value="2" selected>Medium</option><option value="3">Low</option></select></div><div><label>Already accumulated (&#8377;)</label><input name="accumulated_value" value="0"></div></div>
+<p style="margin-top:14px"><button>Add goal</button></p></form>{% endif %}
+<div class="card"><h2>Financial strength <small class="muted">(kept separate from risk tolerance)</small></h2>
+<table><tr><th>Version</th><th>Date</th><th>Result</th><th class="right">Savings rate</th><th class="right">EMI / income</th><th class="right">Emergency months</th></tr>
+{% for s in strengths %}<tr><td>v{{ s.version }}</td><td>{{ s.assessed_at|date:"d M Y" }}</td><td><span class="pill {% if s.bucket == 'Strong' %}ok{% elif s.bucket == 'Adequate' %}blue{% else %}bad{% endif %}">{{ s.bucket }}</span></td>
+<td class="right">{% widthratio s.savings_rate 1 100 %}%</td><td class="right">{% widthratio s.emi_ratio 1 100 %}%</td><td class="right">{{ s.emergency_months|floatformat:1 }}</td></tr>{% empty %}<tr><td colspan="6" class="empty">Not assessed yet.</td></tr>{% endfor %}</table></div>
+{% if can_strength %}<form method="post" class="card">{% csrf_token %}<h2>Record financial strength</h2><input type="hidden" name="action" value="strength"><div class="formgrid">
+<div><label>Monthly income *</label><input name="monthly_income"></div><div><label>Monthly expenses</label><input name="monthly_expenses"></div><div><label>Monthly EMIs</label><input name="monthly_emi"></div>
+<div><label>Total liabilities</label><input name="total_liabilities"></div><div><label>Liquid savings</label><input name="liquid_savings"></div><div><label>Existing investments</label><input name="existing_investments"></div>
+<div><label>Dependants</label><input name="dependants" value="0"></div><div><label>Life cover</label><input name="life_cover"></div><div><label>Health cover</label><input name="health_cover"></div></div>
+<div style="margin-top:12px"><label class="muted">Notes</label><textarea name="notes" rows="2"></textarea></div><p style="margin-top:14px"><button>Save assessment</button></p></form>{% endif %}{% endblock %}

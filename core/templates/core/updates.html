@@ -1,0 +1,33 @@
+{% extends "core/shell.html" %}{% block h %}Updates <small>v{{ st.current }}</small>{% endblock %}
+{% block sub %}<p class="sub">The application checks GitHub for a newer version. Updating replaces the program only; your data is backed up first and kept.</p>{% endblock %}
+{% block body %}
+<div class="grid two">
+<div class="card"><h2>Version</h2>
+ <p>Installed: <b>v{{ st.current }}</b></p>
+ {% if not st.configured %}<div class="warn">Update checking is not set up yet. Enter the GitHub repository on the right.</div>
+ {% elif st.error %}<div class="msg error" style="margin:8px 0">{{ st.error }}</div>
+ {% elif st.available %}<p>Newest on GitHub: <b>v{{ st.latest }}</b> <span class="pill warn">update available</span></p>{% if st.notes %}<pre class="muted" style="max-height:200px;overflow:auto">{{ st.notes }}</pre>{% endif %}
+ {% elif st.latest %}<p>Newest on GitHub: <b>v{{ st.latest }}</b> <span class="pill ok">you are up to date</span></p>
+ {% else %}<p class="muted">{% if st.checking %}Checking GitHub...{% else %}Not checked yet.{% endif %}</p>{% endif %}
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+  <form method="post" action="{% url 'updates_check' %}">{% csrf_token %}<button class="ghost">Check now</button></form>
+  {% if st.available and st.install_supported and st.has_installer %}<form method="post" action="{% url 'updates_install' %}" id="installform">{% csrf_token %}<button>Install v{{ st.latest }} now</button></form>{% endif %}
+ </div>
+ {% if st.available and not st.install_supported %}<div class="warn" style="margin-top:12px">This copy was not installed with the Windows installer, so it cannot update itself. Run <b>windows\5_update_from_github.bat</b> (see GITHUB_UPDATES.md) or install the new MFDManager-Setup file.</div>{% endif %}
+ {% if st.available and st.install_supported and not st.has_installer %}<div class="warn" style="margin-top:12px">The newest release has no installer file yet. If you just published it, wait a few minutes for GitHub to finish building it, then press Check now.</div>{% endif %}
+ <div id="prog" style="margin-top:16px" {% if progress.step == 'idle' %}hidden{% endif %}><h3 id="progtitle">Updating...</h3><div class="track"><i id="progbar" style="width:{{ progress.percent }}%"></i></div><p id="progmsg" class="muted">{{ progress.error }}</p></div>
+</div>
+<form method="post" action="{% url 'updates_settings' %}" class="card">{% csrf_token %}<h2>Where updates come from</h2>
+ <div class="formgrid" style="grid-template-columns:1fr"><div><label>GitHub repository (owner/name)</label><input name="repo" value="{{ repo }}" placeholder="mycompany/mfd-manager"></div>
+ <div><label>Access token (needed only for a private repository)</label><input type="password" name="token" placeholder="{% if has_token %}saved - leave empty to keep{% else %}github_pat_...{% endif %}" autocomplete="off"><div class="help">Use a read-only token for this one repository. It is stored only on this computer and never shown again.</div></div></div>
+ <p style="margin-top:14px"><button>Save</button></p></form>
+</div>
+<script>
+(function(){var prog=document.getElementById('prog');if(!prog)return;var startVersion="{{ st.current }}";var steps={backup:'Backing up your data...',download:'Downloading the update...',verify:'Checking the download...',launch:'Installing - the application will restart in a moment...',error:'The update did not finish.'};
+var restarting=false;
+function show(p){prog.hidden=false;document.getElementById('progbar').style.width=p.percent+'%';document.getElementById('progtitle').textContent=steps[p.step]||'Working...';document.getElementById('progmsg').textContent=p.error||''}
+function waitBack(){document.getElementById('progtitle').textContent='Restarting the application...';var n=0;(function t(){fetch("{% url 'updates_status' %}",{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(s){if(s.current&&s.current!==startVersion){location.href="{% url 'updates_page' %}"}else if(n++<120){setTimeout(t,3000)}}).catch(function(){if(n++<120)setTimeout(t,3000)})})()}
+function poll(){fetch("{% url 'updates_progress' %}",{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(p){show(p);if(p.step==='launch'&&p.percent>=100){restarting=true;setTimeout(waitBack,4000);return}if(p.step!=='error'&&p.step!=='idle')setTimeout(poll,1200)}).catch(function(){if(restarting||true){waitBack()}})}
+if("{{ progress.step }}"!=='idle'&&"{{ progress.step }}"!=='error'){poll()}
+})();
+</script>{% endblock %}

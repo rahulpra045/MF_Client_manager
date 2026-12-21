@@ -1,0 +1,11 @@
+{% extends "imports/base.html" %}{% block h %}{{ k.number }} <small>{{ k.client.name }} - {{ k.category }}</small>{% endblock %}{% block body %}
+<p><a href="{% url 'complaint_list' %}">&larr; Complaints</a> &middot; <a href="{% url 'client_timeline' k.client.pk %}">Client timeline</a></p>
+<div class="card"><h2>{{ k.get_status_display }}{% if overdue %} <span class="neg">- target date passed</span>{% endif %}</h2><p>{{ k.description|linebreaksbr }}</p>
+<p>Received {{ k.received_on|date:"d M Y" }} via {{ k.received_via }}. Target {{ k.target_date|date:"d M Y" }}. Acknowledged: {{ k.acknowledged_on|date:"d M Y"|default:"not yet" }}.
+{% if k.escalated_to %}<br>Escalated to {{ k.escalated_to }} {{ k.escalation_ref }}{% endif %}{% if k.resolution %}<br><b>Resolution:</b> {{ k.resolution }} (root cause: {{ k.root_cause }}). {{ k.corrective_action }}{% endif %}</p></div>
+{% if k.is_open %}<div class="card"><h2>Actions</h2>
+<form method="post">{% csrf_token %}<p>Note: <input name="note" size="50"> <button name="action" value="acknowledge">Acknowledge</button> <button name="action" value="investigate">Mark investigating</button> <button name="action" value="note">Add note</button></p></form>
+<form method="post">{% csrf_token %}<p>Escalate to: <input name="escalated_to" placeholder="AMC / SCORES / ODR"> reference: <input name="escalation_ref"> <button name="action" value="escalate">Record escalation</button></p></form>
+<form method="post">{% csrf_token %}<p>Resolution given:<br><textarea name="resolution" rows="2" style="width:100%"></textarea></p><p>Root cause: <select name="root_cause">{% for c in root_causes %}<option>{{ c }}</option>{% endfor %}</select> Corrective action: <input name="corrective_action" size="50"> <button name="action" value="resolve">Resolve</button></p></form>
+<form method="post">{% csrf_token %}<button name="action" value="close">Close (after resolving)</button></form></div>{% endif %}
+<div class="card"><h2>History</h2>{% for e in events %}<p>{{ e.at|date:"d M Y H:i" }} - {{ e.user.username }}: <b>{{ e.kind }}</b> {{ e.note }}</p>{% endfor %}</div>{% endblock %}

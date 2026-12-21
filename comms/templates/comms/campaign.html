@@ -1,0 +1,8 @@
+{% extends "imports/base.html" %}{% block h %}{{ cp.name }}{% endblock %}{% block body %}
+<p><a href="{% url 'campaigns' %}">&larr; Campaigns</a> &middot; <a href="{% url 'template_preview' cp.template.pk %}">Preview wording</a></p>
+<div class="card"><h2>Status: {{ cp.status }}{% if cp.approved_by %} (approved by {{ cp.approved_by.username }}){% endif %}</h2>
+<p>Will reach <b>{{ n_eligible }}</b> client(s). Skipped: {{ skipped }}. Only clients who consented to newsletters and greetings receive marketing categories.</p>
+{% if cp.status == "draft" and can_approve %}<form method="post">{% csrf_token %}<button name="action" value="approve">Approve (someone other than the author)</button></form>{% endif %}
+{% if cp.status != "queued" and can %}<form method="post">{% csrf_token %}<button name="action" value="queue">Queue emails</button></form>{% endif %}
+{% if cp.status == "queued" %}<p>Queued {{ cp.queued_count }}. Track them in the <a href="{% url 'outbox' %}">outbox</a>.</p>{% endif %}</div>
+<div class="card"><h2>Recipients (first 50)</h2>{% for c in eligible %}<p>{{ c.client_code }} {{ c.name }} &lt;{{ c.email }}&gt;</p>{% endfor %}</div>{% endblock %}

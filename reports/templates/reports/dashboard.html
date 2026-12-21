@@ -1,0 +1,12 @@
+{% extends "core/shell.html" %}{% block h %}Dashboard{% endblock %}
+{% block sub %}<p class="sub">Your day at a glance. Click any card to see the clients behind the number.</p>{% endblock %}
+{% block actions %}{% if can_add_client %}<a class="btn" href="{% url 'client_new' %}">+ Add client</a>{% endif %}{% if can_import %} <a class="btn ghost" href="{% url 'import_upload' %}">Import data</a>{% endif %}{% endblock %}
+{% block body %}
+{% regroup metrics by group as sections %}{% for sec in sections %}<div class="sect">{{ sec.grouper }}</div><div class="grid kpis">{% for m in sec.list %}<a class="kpi {% if m.warn %}attn{% endif %}" href="{{ m.link }}"><b>{{ m.value }}</b><span>{{ m.label }}</span></a>{% endfor %}</div>{% endfor %}
+<div class="grid {% if features.tasks %}two{% endif %}">
+ {% if features.tasks %}<div class="card"><h2>My tasks</h2>
+ {% if tasks %}<table>{% for t in tasks %}<tr><td>{% if t.link %}<a href="{{ t.link }}">{{ t.title }}</a>{% else %}{{ t.title }}{% endif %}<br><small>{{ t.client.name|default:"" }}</small></td>
+ <td class="right">{% if t.due_date %}{% if t.due_date < today %}<span class="pill bad">overdue {{ t.due_date|date:"d M" }}</span>{% else %}<span class="pill">{{ t.due_date|date:"d M" }}</span>{% endif %}{% endif %}</td></tr>{% endfor %}</table>
+ <p style="margin:10px 0 0"><a href="{% url 'task_list' %}">All tasks &rarr;</a></p>{% else %}<div class="empty">Nothing waiting for you. Press "Refresh automatic tasks" on the Tasks page to check for new work.</div>{% endif %}</div>{% endif %}
+ <div class="card"><h2>Recent activity</h2>{% for e in events %}<div class="ev"><b>{{ e.summary }}</b><small>{{ e.client.name }} &middot; {{ e.at|date:"d M, H:i" }}</small></div>{% empty %}<div class="empty">No activity yet.</div>{% endfor %}</div>
+</div>{% endblock %}

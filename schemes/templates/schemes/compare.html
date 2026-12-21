@@ -1,0 +1,13 @@
+{% extends "imports/base.html" %}{% block h %}Scheme comparison{% if client %} - {{ client.name }}{% endif %}{% endblock %}{% block body %}
+<style>.stale{background:var(--warn-soft)}.src{display:block;color:var(--muted);font-size:11px}.miss{color:var(--muted)}.rbar{height:8px;background:var(--primary);border-radius:3px}</style>
+{% if saved %}<p><b>{{ saved.title }}</b> - saved {{ saved.created_at|date:"d M Y H:i" }} by {{ saved.created_by.username }}. Values are frozen as they were then.
+<a class="btn" href="?format=xlsx">Excel</a> <a class="btn" href="?format=pdf">PDF</a></p>{% else %}
+<p><a href="{% url 'scheme_compare' %}{% if client %}?client={{ client.pk }}{% endif %}">&larr; Pick different schemes</a> &nbsp;
+<a class="btn" href="?ids={{ ids }}{% if client %}&client={{ client.pk }}{% endif %}&format=xlsx">Excel</a>
+<a class="btn" href="?ids={{ ids }}{% if client %}&client={{ client.pk }}{% endif %}&format=pdf">PDF</a></p>
+{% if can_save %}<form method="post" action="{% url 'scheme_compare_save' %}" class="card">{% csrf_token %}<input type="hidden" name="ids" value="{{ ids }}"><input type="hidden" name="client" value="{{ client.pk|default:'' }}">
+Save this comparison as: <input name="title" size="40" placeholder="e.g. Large cap options for Asha"> <button>Save snapshot</button></form>{% endif %}{% endif %}
+<div class="card"><table><tr><th style="width:18%">Parameter</th>{% if saved %}{% for n in names %}<th>{{ n }}</th>{% endfor %}{% else %}{% for s in schemes %}<th>{{ s.name }}</th>{% endfor %}{% endif %}</tr>
+{% for r in rows %}<tr><td><b>{{ r.label }}</b></td>{% for c in r.cells %}<td class="{% if c.stale %}stale{% endif %}{% if c.missing %} miss{% endif %}">{{ c.text }}{% if c.source %}<span class="src">{{ c.source }} &middot; {{ c.date }}{% if c.stale %} &middot; OLD{% endif %}</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</table></div>
+{% if bars %}<div class="card"><h2>Returns</h2>{% for r in bars %}<p><b>{{ r.label }}</b></p>{% for c in r.cells %}{% if c.num is not None %}<div style="margin-bottom:4px"><small>{{ c.text }}</small><div class="rbar" style="width:{{ c.bar }}%"></div></div>{% endif %}{% endfor %}{% endfor %}</div>{% endif %}
+<p><small>Highlighted cells are older than the freshness limit. Data comes only from imports, each with its recorded source and effective date. Not an instruction to transact.</small></p>{% endblock %}

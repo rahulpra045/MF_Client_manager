@@ -1,0 +1,12 @@
+{% extends "core/shell.html" %}{% block h %}Import #{{ b.pk }} <small>{{ b.get_kind_display }}</small>{% endblock %}
+{% block actions %}<a class="btn ghost" href="{% url 'import_upload' %}">&larr; Imports</a>{% endblock %}
+{% block body %}
+<div class="grid kpis"><div class="kpi"><b>{{ b.total_rows }}</b><span>Rows read</span></div><div class="kpi"><b class="pos">{{ b.valid_rows }}</b><span>Good rows</span></div>
+<div class="kpi {% if b.error_rows %}attn{% endif %}"><b>{{ b.error_rows }}</b><span>Rows with problems</span></div><div class="kpi"><b style="font-size:18px">{{ b.status|title }}</b><span>{{ b.filename }}</span></div></div>
+{% for w in b.warnings %}<div class="warn">{{ w }}</div>{% endfor %}
+{% if b.result_summary %}<div class="msg success">Result: {{ b.result_summary }}</div>{% endif %}
+{% if b.status == "validated" %}<div class="card"><h2>2. Confirm</h2><form method="post">{% csrf_token %}
+{% if b.errors %}<p><label class="opt"><input type="checkbox" name="skip_invalid"> Save the {{ b.valid_rows }} good rows and skip the rows with problems</label></p>{% endif %}
+{% if b.valid_rows %}<button>Save {{ b.valid_rows }} row{{ b.valid_rows|pluralize }}</button>{% else %}<p class="muted">Nothing usable in this file. Fix it and upload again.</p>{% endif %}</form></div>{% endif %}
+{% if b.errors %}<div class="card"><h2>Problems to fix ({{ b.errors|length }})</h2><div class="tablewrap" style="box-shadow:none;border:0"><table><thead><tr><th style="width:80px">Row</th><th>Problem</th></tr></thead><tbody>
+{% for e in b.errors %}<tr><td>{{ e.row }}</td><td>{{ e.message }}</td></tr>{% endfor %}</tbody></table></div><p class="muted">Row numbers match the row in your sheet (row 1 is the heading row).</p></div>{% endif %}{% endblock %}

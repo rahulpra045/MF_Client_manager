@@ -1,0 +1,20 @@
+{% extends "core/shell.html" %}{% block h %}Import data{% endblock %}
+{% block sub %}<p class="sub">Two steps: upload and check the file first, then confirm. Nothing is saved until you confirm.</p>{% endblock %}
+{% block body %}
+<div class="grid two">
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}<h2>1. Choose a file</h2>
+<div class="formgrid" style="grid-template-columns:1fr">
+ <div><label>What are you importing?</label><select name="kind" id="kind">{% for k,l in kinds %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
+ <div><label>File (Excel .xlsx or CSV)</label><input type="file" name="file"></div>
+ <div id="f_source"><label>Where does this data come from? (saved with every value)</label><input name="source" placeholder="e.g. Firm fund master Nov 2026"></div>
+ <div id="f_date"><label>Default effective date (only if the file has no date column)</label><input type="date" name="effective_date"></div>
+ <div id="o_nav" style="display:none"><label class="opt"><input type="checkbox" name="create_missing"> Create schemes that are not in the master yet</label><label>AMC for new schemes</label><input name="default_amc" placeholder="Unassigned AMC"></div>
+ <div id="o_clients" style="display:none"><label class="opt"><input type="checkbox" name="update_existing"> Update clients that already exist (matched by PAN or old client code)</label><div class="help">Left unticked, existing clients are skipped and left exactly as they are.</div></div>
+</div><p style="margin-top:16px"><button>Check file</button></p></form>
+<div class="card"><h2>What can I import?</h2>
+{% for k,l,d,has in guide %}<div style="margin-bottom:14px"><b>{{ l }}</b><div class="muted">{{ d }}</div>{% if has %}<a href="{% url 'import_template' k %}">Download Excel template</a>{% endif %}</div>{% endfor %}
+<hr><p class="muted" style="margin:10px 0 0">Suggested order for a fresh start: Clients, Fund master, NAVs, then Holdings.</p></div></div>
+<div class="card"><h2>Your recent imports</h2><div class="tablewrap" style="box-shadow:none;border:0"><table><thead><tr><th>#</th><th>Type</th><th>File</th><th>Rows</th><th>Problems</th><th>Status</th></tr></thead><tbody>
+{% for b in recent %}<tr><td><a href="{% url 'import_detail' b.pk %}">{{ b.pk }}</a></td><td>{{ b.get_kind_display }}</td><td>{{ b.filename }}</td><td>{{ b.total_rows }}</td><td>{{ b.error_rows }}</td><td><span class="pill {% if b.status == 'committed' %}ok{% elif b.status == 'validated' %}pending{% endif %}">{{ b.status }}</span></td></tr>{% empty %}<tr><td colspan="6" class="empty">No imports yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<script>(function(){var k=document.getElementById('kind');function f(){var v=k.value;document.getElementById('o_nav').style.display=(v==='nav'||v==='amfi_nav')?'block':'none';document.getElementById('o_clients').style.display=(v==='clients')?'block':'none';
+document.getElementById('f_date').style.display=(v==='scheme_data'||v==='nav'||v==='holdings')?'block':'none';}k.onchange=f;f();})();</script>{% endblock %}

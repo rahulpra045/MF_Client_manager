@@ -1,0 +1,7 @@
+{% extends "imports/base.html" %}{% block h %}Unsuitability cases{% endblock %}{% block body %}
+<div class="card"><h2>Cases</h2>
+<form method="get" style="display:inline">Status: <select name="status" onchange="this.form.submit()"><option value="">Open cases</option>{% for k,l in statuses %}<option value="{{ k }}" {% if k == status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form>
+{% if can %}<form method="post" action="{% url 'unsuitability_scan' %}" style="display:inline;margin-left:20px">{% csrf_token %}<button>Scan all my clients for mismatches</button></form>{% endif %}
+<table><tr><th>Case</th><th>Client</th><th>Risk category</th><th>Status</th><th>Follow-up</th><th></th></tr>
+{% for c in cases %}<tr><td><a href="{% url 'unsuitability_detail' c.pk %}">{{ c.case_number }}</a></td><td>{{ c.client.client_code }} {{ c.client.name }}</td><td>{{ c.risk_category }}</td><td>{{ c.get_status_display }}</td>
+<td>{{ c.next_follow_up|date:"d M Y"|default:"-" }}{% if c.overdue %} <b class="neg">OVERDUE</b>{% endif %}</td><td></td></tr>{% empty %}<tr><td colspan="6">No cases.</td></tr>{% endfor %}</table></div>{% endblock %}

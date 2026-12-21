@@ -1,0 +1,13 @@
+{% extends "imports/base.html" %}{% block h %}{{ r.number }} <small>{{ r.request_type }} - {{ r.client.name }}</small>{% endblock %}{% block body %}
+<p><a href="{% url 'request_list' %}">&larr; Requests</a> &middot; <a href="{% url 'client_timeline' r.client.pk %}">Client timeline</a></p>
+<div class="card"><h2>Status: {{ r.get_status_display }}</h2><table>
+<tr><td>Folio / scheme</td><td>{{ r.folio|default:"-" }} / {{ r.scheme|default:"-" }}{% if r.to_scheme %} &rarr; {{ r.to_scheme }}{% endif %}</td></tr>
+<tr><td>Amount / units</td><td>{{ r.amount|default:"-" }} / {% if r.all_units %}all units{% else %}{{ r.units|default:"-" }}{% endif %}</td></tr><tr><td>Details</td><td>{{ r.details|default:"-" }}</td></tr>
+<tr><td>Reason</td><td>{{ r.reason }}</td></tr><tr><td>Received</td><td>{{ r.received_on|date:"d M Y" }} via {{ r.get_received_via_display }}</td></tr>
+<tr><td>Client wording</td><td>{{ r.client_wording|default:"-" }}</td></tr><tr><td>Declaration</td><td>{{ r.declaration_text }}</td></tr>
+<tr><td>Verified by</td><td>{{ r.verified_by.username|default:"-" }}</td></tr><tr><td>Closing reference</td><td>{{ r.closing_reference|default:r.closing_note|default:"-" }}</td></tr></table>
+<p><small>Nothing here has been executed. Processing happens on the AMC / platform; record the reference when completed.</small></p></div>
+{% if r.is_open %}<div class="card"><h2>Move forward</h2><form method="post">{% csrf_token %}<p>Note / reference: <input name="note" size="60">
+{% for to,label in next %}<button name="to" value="{{ to }}">{{ label }}</button> {% endfor %}
+<button name="to" value="clarification">Need clarification</button> <button name="to" value="rejected">Reject</button> <button name="to" value="withdrawn">Withdrawn by client</button></p></form></div>{% endif %}
+<div class="card"><h2>History</h2>{% for e in events %}<p>{{ e.at|date:"d M Y H:i" }} - {{ e.user.username }}: {{ e.from_status }} &rarr; <b>{{ e.to_status }}</b> {{ e.note }}</p>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "imports/base.html" %}{% block h %}{{ client.name }} <small>{{ client.client_code }}</small>{% endblock %}{% block body %}{% include 'clients/_tabs.html' with tab='reviews' %}
+<p><a href="{% url 'reviews_home' client.pk %}">&larr; Back</a></p>
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}<h2>Review details</h2>
+<p>Financial year: <input name="financial_year" value="{{ p.financial_year|default:fy }}" size="8"> &nbsp; Review date: <input type="date" name="review_date" value="{{ p.review_date|default:today }}"></p>
+<p>Review file from the year-wise review application (PDF / Excel): <input type="file" name="file"></p>
+<p>Portfolio value: <input name="portfolio_value" value="{{ p.portfolio_value }}"> &nbsp; Invested value: <input name="invested_value" value="{{ p.invested_value }}"> &nbsp; Risk category at review: <input name="risk_category" value="{{ p.risk_category }}"></p>
+<p>Goal progress summary:<br><textarea name="goals_summary" rows="2" style="width:100%">{{ p.goals_summary }}</textarea></p>
+<p>Recommendations:<br><textarea name="recommendations" rows="3" style="width:100%">{{ p.recommendations }}</textarea></p>
+<p>Action points (one per line):<br><textarea name="action_points" rows="3" style="width:100%">{{ p.action_points }}</textarea></p>
+<p>Note: <input name="note" size="60" value="{{ p.note }}"></p>
+<p>Saving the same year again creates a new version. Earlier versions and years are kept.</p><p><button>Save review</button></p></form>{% endblock %}

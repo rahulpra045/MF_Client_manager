@@ -1,0 +1,25 @@
+{% extends "core/shell.html" %}{% block h %}{{ client.name }} <small>{{ client.client_code }}</small>{% endblock %}
+{% block body %}{% include 'clients/_tabs.html' %}
+<div class="grid two">
+<div class="card"><h2>Onboarding checklist <span class="pill {% if client.onboarding_complete %}ok{% else %}pending{% endif %}">{{ progress }} required done</span></h2>
+<div class="track" style="margin-bottom:12px"><i style="width:{{ pct }}%"></i></div>
+<table>{% for i in items %}<tr><td>{{ i.label }}{% if not i.required %} <small>(optional)</small>{% endif %}{% if i.note %}<br><small>{{ i.note }}</small>{% endif %}</td>
+<td><span class="pill {{ i.status }}">{{ i.get_status_display }}</span></td>
+<td class="right">{% if can and i.status != 'completed' %}<div style="display:flex;gap:8px;justify-content:flex-end;align-items:flex-start">
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="status"><input type="hidden" name="item" value="{{ i.pk }}"><input type="hidden" name="to" value="completed"><button class="small">Mark done</button></form>
+<details class="more"><summary class="btn ghost small">More</summary><div class="morebox">
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="status"><input type="hidden" name="item" value="{{ i.pk }}"><input type="hidden" name="to" value="follow_up"><input name="note" placeholder="note (optional)"><button class="small ghost">Needs follow-up</button></form>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="status"><input type="hidden" name="item" value="{{ i.pk }}"><input type="hidden" name="to" value="skipped"><input name="note" placeholder="reason for skipping"><button class="small ghost">Skip</button></form></div></details></div>{% endif %}</td></tr>
+{% empty %}<tr><td class="empty">No checklist yet.</td></tr>{% endfor %}</table>
+{% if can %}<form method="post" style="margin-top:12px">{% csrf_token %}<input type="hidden" name="action" value="refresh"><button class="ghost small">Refresh checklist</button></form>{% endif %}</div>
+<div>
+{% if can %}<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}<h2>Upload a document</h2><input type="hidden" name="action" value="upload">
+<p><label class="muted">Type</label><br><select name="doc_type">{% for t in doc_types %}<option value="{{ t.0 }}">{{ t.1 }}</option>{% endfor %}</select></p>
+<p><label class="muted">Title (optional)</label><br><input name="title" style="width:100%"></p><p><input type="file" name="file"></p>
+<p><button>Upload</button> <small>PDF, image, Excel, CSV or Word, up to 10 MB.</small></p></form>{% endif %}
+<div class="card"><h2>Documents</h2>{% for d in docs %}<div style="margin-bottom:12px"><b>{{ d.title }}</b> <small>{{ d.doc_type }}</small>
+{% for v in d.versions.all %}<div><small>v{{ v.version }} &middot; {{ v.uploaded_at|date:"d M Y" }}</small> <a href="{% url 'doc_download' v.pk %}">{{ v.original_name }}</a></div>{% endfor %}
+{% if can %}<form method="post" enctype="multipart/form-data" style="margin-top:4px">{% csrf_token %}<input type="hidden" name="action" value="upload"><input type="hidden" name="document" value="{{ d.pk }}"><input type="file" name="file"> <button class="small ghost">Upload new version</button></form>{% endif %}</div>
+{% empty %}<div class="empty">No documents yet.</div>{% endfor %}
+{% if can %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="profile_pdf"><button class="ghost small">Generate client profile PDF</button></form>{% endif %}</div>
+</div></div>{% endblock %}

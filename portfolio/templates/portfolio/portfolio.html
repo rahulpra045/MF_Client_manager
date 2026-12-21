@@ -1,0 +1,12 @@
+{% extends "imports/base.html" %}{% block h %}{{ client.name }} <small>{{ client.client_code }}</small>{% endblock %}{% block body %}{% include 'clients/_tabs.html' with tab='portfolio' %}
+<div class="card"><h2>Summary</h2>
+<p>Current value <b>&#8377;{{ p.total_value|floatformat:2 }}</b> &middot; invested <b>&#8377;{{ p.total_invested|floatformat:2 }}</b>
+{% if p.total_gain is not None %}&middot; gain <b class="{% if p.total_gain >= 0 %}pos{% else %}neg{% endif %}">&#8377;{{ p.total_gain|floatformat:2 }}</b>{% endif %}</p>
+{% if p.missing_nav %}<div class="warn">{{ p.missing_nav }} holding(s) have no NAV on record and are not valued. Import NAVs.</div>{% endif %}
+{% if p.stale %}<div class="warn">Some NAVs are older than the configured freshness limit. Valuation may not be current.</div>{% endif %}</div>
+<div class="card"><h2>Asset allocation</h2>{% for k,v in p.allocation.items %}<p>{{ k }}: {{ v }}%<div class="bar" style="width:{{ v }}%"></div></p>{% empty %}<p>No valued holdings.</p>{% endfor %}</div>
+<div class="card"><h2>Holdings</h2><table><tr><th>Scheme</th><th>Folio</th><th>Class</th><th>Risk level</th><th class="right">Units</th><th class="right">NAV</th><th class="right">Value</th><th class="right">Gain %</th><th>NAV date / source</th></tr>
+{% for r in p.rows %}<tr><td>{{ r.scheme.name }}<br><small>{{ r.scheme.amc }}</small></td><td>{{ r.folio.folio_number }}</td><td>{{ r.asset_class }}</td><td>{{ r.risk_level|default:"-" }}</td>
+<td class="right">{{ r.units|floatformat:3 }}</td><td class="right">{{ r.nav|default_if_none:"-" }}</td><td class="right">{{ r.value|default_if_none:"-" }}</td>
+<td class="right">{% if r.gain_pct is not None %}<span class="{% if r.gain_pct >= 0 %}pos{% else %}neg{% endif %}">{{ r.gain_pct }}%</span>{% else %}-{% endif %}</td>
+<td><small>{{ r.nav_date|default:"-" }}<br>{{ r.nav_source }}</small></td></tr>{% empty %}<tr><td colspan="9">No holdings imported yet.</td></tr>{% endfor %}</table></div>{% endblock %}

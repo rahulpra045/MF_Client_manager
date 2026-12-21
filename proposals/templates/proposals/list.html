@@ -1,0 +1,5 @@
+{% extends "imports/base.html" %}{% block h %}Proposals{% endblock %}{% block body %}
+<div class="card"><h2>Proposals</h2><form method="get">Status: <select name="status" onchange="this.form.submit()"><option value="">Active</option>{% for k,l in statuses %}<option value="{{ k }}" {% if k == status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form>
+<table><tr><th>No.</th><th>Client</th><th>Title</th><th>Status</th><th>Version</th><th>Valid until</th></tr>
+{% for p in proposals %}<tr><td><a href="{% url 'proposal_detail' p.pk %}">{{ p.number }}</a></td><td>{{ p.client.client_code }} {{ p.client.name }}</td><td>{{ p.title }}</td><td>{{ p.get_status_display }}</td><td>v{{ p.current.version }}</td><td>{{ p.current.valid_until|date:"d M Y"|default:"-" }}</td></tr>{% empty %}<tr><td colspan="6">None.</td></tr>{% endfor %}</table>
+<p><small>To start a proposal open a client's timeline and choose "New proposal".</small></p></div>{% endblock %}

@@ -1,0 +1,39 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% block h_plain %}MFD Manager{% endblock %}{% endblock %}</title>
+<script>(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('nav')==='collapsed')document.documentElement.classList.add('nav-collapsed')}catch(e){}})()</script>
+<link rel="stylesheet" href="{% static 'core/ui.css' %}"></head>
+<body><div class="app">
+{% include 'core/_sidebar.html' %}
+<div class="main">
+ <div class="topbar">
+  <form class="search" method="get" action="{% url 'client_list' %}"><svg class="i" viewBox="0 0 24 24">{{ nav_icons.search|safe }}</svg><input name="q" placeholder="Search clients by name, code, PAN, mobile or email" value="{{ request.GET.q }}"></form>
+  <div class="spacer"></div>
+  {% if can_update %}<a id="upd_pill" href="{% url 'updates_page' %}" class="pill warn" hidden>Update available</a>{% endif %}
+  <button class="iconbtn" id="themetoggle" type="button" title="Light / dark"><svg class="i" viewBox="0 0 24 24">{{ nav_icons.moon|safe }}</svg></button>
+  <div class="me"><div class="avatar">{{ me_initials }}</div><div><b>{{ me_name }}</b><small>{{ me_role }}</small></div>
+   <form method="post" action="{% url 'logout' %}" style="margin:0">{% csrf_token %}<button class="btn ghost small" title="Log out">Log out</button></form></div>
+ </div>
+ <main class="content">
+  {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+  <div class="pagehead"><div><h1>{% block h %}{% endblock %}</h1>{% block sub %}{% endblock %}</div><div>{% block actions %}{% endblock %}</div></div>
+  {% block body %}{% endblock %}
+ </main>
+</div></div>
+{% if can_update %}
+<form id="upd_form" method="post" action="{% url 'updates_install' %}" style="display:none">{% csrf_token %}</form>
+<div id="upd_modal" class="modalbg" hidden><div class="modalbox"><h2>Update available</h2><p id="upd_text"></p><pre id="upd_notes" class="muted"></pre>
+<p class="muted">Updating takes about a minute. The application restarts and your data is kept (a backup is made first).</p>
+<p style="display:flex;gap:10px;margin:0"><button id="upd_now">Update now</button><button id="upd_later" class="ghost">Remind me later</button></p></div></div>
+<script>(function(){fetch("{% url 'updates_status' %}",{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(s){if(!s.available)return;
+var pill=document.getElementById('upd_pill');if(pill){pill.hidden=false;pill.textContent='Update v'+s.latest+' available'}
+var key='upd_dismiss_'+s.latest,t=0;try{t=parseInt(localStorage.getItem(key)||'0')}catch(e){}if(Date.now()-t<86400000)return;
+document.getElementById('upd_text').textContent='Version '+s.latest+' is available (you have '+s.current+').';document.getElementById('upd_notes').textContent=(s.notes||'').slice(0,600);document.getElementById('upd_modal').hidden=false;
+document.getElementById('upd_later').onclick=function(){try{localStorage.setItem(key,String(Date.now()))}catch(e){}document.getElementById('upd_modal').hidden=true};
+document.getElementById('upd_now').onclick=function(){if(s.install_supported&&s.has_installer){document.getElementById('upd_form').submit()}else{location.href="{% url 'updates_page' %}"}};}).catch(function(){})})();</script>
+{% endif %}
+<script>
+document.getElementById('navtoggle').onclick=function(){var c=document.documentElement.classList.toggle('nav-collapsed');try{localStorage.setItem('nav',c?'collapsed':'')}catch(e){}};
+document.getElementById('themetoggle').onclick=function(){var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('theme',t)}catch(e){}};
+document.querySelectorAll('.side summary').forEach(function(s){s.addEventListener('click',function(e){if(document.documentElement.classList.contains('nav-collapsed')){e.preventDefault();location.href=s.dataset.href}})});
+</script></body></html>
